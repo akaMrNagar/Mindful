@@ -80,7 +80,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ref.watch((mindfulSettingsProvider.select((v) => v.defaultHomeTab)));
 
     return PopScope(
-      onPopInvokedWithResult: (didPop, _) => SystemNavigator.pop(),
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final shouldExit = await showConfirmationDialog(
+          context: context,
+          heroTag: HeroTags.exitAppDialogTag,
+          title: context.locale.exit_app_dialog_title,
+          info: context.locale.exit_app_dialog_info,
+          icon: FluentIcons.door_arrow_right_20_regular,
+          positiveLabel: context.locale.exit_app_dialog_button_exit,
+        );
+        if (shouldExit && context.mounted) SystemNavigator.pop();
+      },
       child: ScaffoldShell(
         initialTab: widget.initialTabIndex ?? homeTab.index,
         canGoBack: false,

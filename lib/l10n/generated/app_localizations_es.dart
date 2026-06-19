@@ -1544,4 +1544,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get more_details_button => 'Más información';
+
+  @override
+  String get exit_app_dialog_title => 'Exit Mindful';
+
+  @override
+  String get exit_app_dialog_info => 'Are you sure you want to exit Mindful?';
+
+  @override
+  String get exit_app_dialog_button_exit => 'Exit';
 }
