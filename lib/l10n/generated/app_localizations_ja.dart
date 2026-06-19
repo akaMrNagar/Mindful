@@ -603,7 +603,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'Choose what to push when a schedule triggers — all notifications or just a summary.';
 
   @override
-  String get batch_recap_option_summery_only => 'Summery only';
+  String get batch_recap_option_summery_only => 'Summary only';
 
   @override
   String get batch_recap_option_all_notifications => 'All notifications';
@@ -1474,4 +1474,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get more_details_button => '詳細情報';
+
+  @override
+  String get exit_app_dialog_title => 'Exit Mindful';
+
+  @override
+  String get exit_app_dialog_info => 'Are you sure you want to exit Mindful?';
+
+  @override
+  String get exit_app_dialog_button_exit => 'Exit';
 }

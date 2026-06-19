@@ -1119,7 +1119,7 @@ abstract class AppLocalizations {
   /// No description provided for @batch_recap_option_summery_only.
   ///
   /// In en, this message translates to:
-  /// **'Summery only'**
+  /// **'Summary only'**
   String get batch_recap_option_summery_only;
 
   /// No description provided for @batch_recap_option_all_notifications.
@@ -2693,6 +2693,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More details'**
   String get more_details_button;
+
+  /// No description provided for @exit_app_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Mindful'**
+  String get exit_app_dialog_title;
+
+  /// No description provided for @exit_app_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to exit Mindful?'**
+  String get exit_app_dialog_info;
+
+  /// No description provided for @exit_app_dialog_button_exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exit_app_dialog_button_exit;
 }
 
 class _AppLocalizationsDelegate

@@ -110,4 +110,7 @@ class HeroTags {
   /// Tag used to identify the notification schedule timer tile based on the schedule ID.
   static String notificationScheduleTimerTileTag(int scheduleId) =>
       "notifications.notificationScheduleTimer.$scheduleId";
+
+  /// Tag used to identify the exit app confirmation dialog.
+  static const exitAppDialogTag = "home.exitAppDialog";
 }
