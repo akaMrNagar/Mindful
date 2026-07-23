@@ -1184,6 +1184,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '为此应用程序设置每日时间限制。一旦达到限制，应用程序将暂停，直到午夜。';
 
   @override
+  String get app_session_timer_tile_title => 'Session timer';
+
+  @override
+  String get app_session_timer_picker_dialog_info =>
+      'Set the maximum uninterrupted time you can use this app. The timer resets after you leave the app.';
+
+  @override
   String get usage_reminders_tile_title => '使用提醒';
 
   @override

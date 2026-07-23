@@ -17,6 +17,8 @@ class PreciseCountDownExecutor(
 
     // Store the start time
     private var startTime: Long = 0L
+    private val durationMs = timeUnit.toMillis(duration)
+    private val intervalMs = timeUnit.toMillis(interval)
 
     fun start() {
         // Cancel previous executor and reset
@@ -25,27 +27,31 @@ class PreciseCountDownExecutor(
         handlerThread = HandlerThread("PreciseCountDownThread")
         handlerThread?.start()
         handler = Handler(handlerThread!!.looper)
-        startTime = System.currentTimeMillis() // Record the start time
+        startTime = SystemClock.elapsedRealtime()
 
         scheduleNextTick()
     }
 
     private fun scheduleNextTick() {
-        val delay = timeUnit.toMillis(interval)
+        val elapsedMs = SystemClock.elapsedRealtime() - startTime
+        val remainingMs = durationMs - elapsedMs
 
-        handler?.postAtTime({
-            val elapsedTimeMs = System.currentTimeMillis() - startTime
-            // Convert the time to same unit
-            val elapsedTime = timeUnit.convert(elapsedTimeMs, TimeUnit.MILLISECONDS)
+        if (remainingMs <= 0L) {
+            onFinish?.invoke()
+            cancel()
+            return
+        }
 
-            if (elapsedTime < duration) {
-                onTick?.invoke(elapsedTime)
-                scheduleNextTick() // Schedule next tick
-            } else {
+        handler?.postDelayed({
+            val updatedElapsedMs = SystemClock.elapsedRealtime() - startTime
+            if (updatedElapsedMs >= durationMs) {
                 onFinish?.invoke()
                 cancel()
+            } else {
+                onTick?.invoke(timeUnit.convert(updatedElapsedMs, TimeUnit.MILLISECONDS))
+                scheduleNextTick()
             }
-        }, SystemClock.uptimeMillis() + delay) // Use uptimeMillis for scheduling
+        }, minOf(intervalMs, remainingMs))
     }
 
     fun cancel() {

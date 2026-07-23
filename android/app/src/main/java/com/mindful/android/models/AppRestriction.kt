@@ -19,6 +19,11 @@ data class AppRestriction(
     val timerSec: Int = 0,
 
     /**
+     * Maximum uninterrupted usage session for the app, in seconds.
+     */
+    val sessionTimerSec: Int = 0,
+
+    /**
      * Launch limit per day.
      */
     val launchLimit: Int = 0,
@@ -52,6 +57,7 @@ data class AppRestriction(
             return AppRestriction(
                 appPackage = jsonObject.optString("appPackage", ""),
                 timerSec = jsonObject.optInt("timerSec", 0),
+                sessionTimerSec = jsonObject.optInt("sessionTimerSec", 0),
                 launchLimit = jsonObject.optInt("launchLimit", 0),
                 activePeriodStart = jsonObject.optInt("activePeriodStart", 0),
                 activePeriodEnd = jsonObject.optInt("activePeriodEnd", 0),

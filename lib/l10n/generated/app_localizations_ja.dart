@@ -1229,6 +1229,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'このアプリに毎日の使用時間の制限を設定しましょう。制限時間に達すると、アプリは深夜0時まで一時停止します。';
 
   @override
+  String get app_session_timer_tile_title => 'Session timer';
+
+  @override
+  String get app_session_timer_picker_dialog_info =>
+      'Set the maximum uninterrupted time you can use this app. The timer resets after you leave the app.';
+
+  @override
   String get usage_reminders_tile_title => 'Usage reminders';
 
   @override

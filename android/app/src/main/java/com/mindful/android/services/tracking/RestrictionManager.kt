@@ -3,6 +3,7 @@ package com.mindful.android.services.tracking
 import android.app.Service.USAGE_STATS_SERVICE
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import com.mindful.android.enums.RestrictionType
 import com.mindful.android.helpers.usages.ScreenUsageHelper
@@ -38,11 +39,17 @@ class RestrictionManager(
 
     private val alreadyRestrictedApps = HashMap<String, RestrictionState>(0)
     private val alreadyRestrictedGroups = HashMap<Int, RestrictionState>(0)
+    private val sessionStartTimes = HashMap<String, Long>(0)
+    private val sessionRestrictedApps = HashMap<String, RestrictionState>(0)
+    private var lastForegroundApp = ""
 
     fun resetCache() {
         alreadyRestrictedApps.clear()
         alreadyRestrictedGroups.clear()
         appsLaunchCount.clear()
+        sessionStartTimes.clear()
+        sessionRestrictedApps.clear()
+        lastForegroundApp = ""
     }
 
     fun updateRestrictions(
@@ -52,6 +59,9 @@ class RestrictionManager(
         appsRestrictionsMap?.let {
             appsRestrictions = it
             alreadyRestrictedApps.clear()
+            sessionStartTimes.clear()
+            sessionRestrictedApps.clear()
+            lastForegroundApp = ""
             Log.d(TAG, "updateRestrictions: Apps restrictions updated")
         }
 
@@ -78,6 +88,8 @@ class RestrictionManager(
 
     // returns nearest time stamp for rechecking
     fun isAppRestricted(packageName: String): RestrictionState? {
+        updateActiveSession(packageName)
+
         // If already restricted by focus or bedtime or cached
         val alreadyRestrictedState = evaluateIfAlreadyRestricted(packageName)
         if (alreadyRestrictedState != null) {
@@ -102,6 +114,9 @@ class RestrictionManager(
         evaluateActivePeriodLimit(restriction, futureStates)?.let { return it }
 
         /// Evaluate screen time
+        evaluateSessionTimeLimit(restriction, futureStates)?.let { return it }
+
+        /// Evaluate daily screen time
         evaluateScreenTimeLimit(restriction, futureStates)?.let { return it }
 
         /// Return the nearest expiration
@@ -123,9 +138,50 @@ class RestrictionManager(
                 type = RestrictionType.BEDTIME,
             )
 
+            sessionRestrictedApps.containsKey(packageName) ->
+                sessionRestrictedApps[packageName]
+
             alreadyRestrictedApps.containsKey(packageName) -> alreadyRestrictedApps[packageName]
             else -> null
         }
+    }
+
+    private fun updateActiveSession(packageName: String) {
+        if (lastForegroundApp == packageName) return
+
+        lastForegroundApp = packageName
+        sessionStartTimes[packageName] = SystemClock.elapsedRealtime()
+        sessionRestrictedApps.remove(packageName)
+    }
+
+    private fun evaluateSessionTimeLimit(
+        restriction: AppRestriction,
+        futureStates: MutableSet<RestrictionState>,
+    ): RestrictionState? {
+        if (restriction.sessionTimerSec <= 0) return null
+
+        val startedAt = sessionStartTimes.getOrPut(restriction.appPackage) {
+            SystemClock.elapsedRealtime()
+        }
+        val elapsedSec = (SystemClock.elapsedRealtime() - startedAt) / 1000L
+        val state = RestrictionState(
+            type = RestrictionType.APP_SESSION_TIMER,
+            screenTimeUsed = elapsedSec,
+            screenTimeLimit = restriction.sessionTimerSec.toLong(),
+            reminderType = restriction.reminderType,
+        )
+
+        if (elapsedSec >= restriction.sessionTimerSec) {
+            sessionRestrictedApps[restriction.appPackage] = state
+            return state
+        }
+
+        futureStates.add(
+            state.copy(
+                timeLeftMillis = (restriction.sessionTimerSec - elapsedSec) * 1000L,
+            )
+        )
+        return null
     }
 
 
