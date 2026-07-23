@@ -42,6 +42,26 @@ Future<int?> showAppTimerPicker({
       ),
     );
 
+/// Shows a duration picker for an app's uninterrupted session limit.
+Future<int?> showAppSessionTimerPicker({
+  required AppInfo appInfo,
+  required BuildContext context,
+  required Object heroTag,
+  required int initialTime,
+}) async =>
+    await Navigator.of(context).push<int>(
+      HeroPageRoute(
+        builder: (context) => _DurationPickerDialog(
+          heroTag: heroTag,
+          icon: ApplicationIcon(appInfo: appInfo),
+          title: appInfo.name,
+          info: context.locale.app_session_timer_picker_dialog_info,
+          positiveButtonLabel: context.locale.dialog_button_set,
+          initialTimeInSec: initialTime,
+        ),
+      ),
+    );
+
 /// Animates the hero widget to a alert dialog containing duration picker with the provided configurations
 ///
 /// Returns time in seconds and take initial time in seconds

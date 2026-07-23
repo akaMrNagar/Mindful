@@ -1281,6 +1281,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Définissez une limite de temps quotidienne pour cette application. Une fois votre limite atteinte, l\'application sera suspendue jusqu\'à minuit.';
 
   @override
+  String get app_session_timer_tile_title => 'Session timer';
+
+  @override
+  String get app_session_timer_picker_dialog_info =>
+      'Set the maximum uninterrupted time you can use this app. The timer resets after you leave the app.';
+
+  @override
   String get usage_reminders_tile_title => 'Usage reminders';
 
   @override

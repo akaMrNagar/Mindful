@@ -1280,6 +1280,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu uygulama için günlük bir zaman sınırı belirleyin. Sınırınıza ulaşıldığında, uygulama gece yarısına kadar duraklatılacaktır.';
 
   @override
+  String get app_session_timer_tile_title => 'Session timer';
+
+  @override
+  String get app_session_timer_picker_dialog_info =>
+      'Set the maximum uninterrupted time you can use this app. The timer resets after you leave the app.';
+
+  @override
   String get usage_reminders_tile_title => 'Usage reminders';
 
   @override

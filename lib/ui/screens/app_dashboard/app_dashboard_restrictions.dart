@@ -31,6 +31,7 @@ import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/dialogs/app_launch_limit_dialog.dart';
 import 'package:mindful/ui/screens/app_dashboard/app_internet_tile.dart';
+import 'package:mindful/ui/screens/app_dashboard/app_session_timer_tile.dart';
 import 'package:mindful/ui/screens/app_dashboard/app_timer_tile.dart';
 import 'package:mindful/ui/transitions/default_hero.dart';
 import 'package:sliver_tools/sliver_tools.dart';
@@ -98,6 +99,12 @@ class AppDashboardRestrictions extends ConsumerWidget {
           appInfo: appInfo,
           appTimer: appTimer,
           isPurged: isPurged,
+        ).sliver,
+
+        /// Per-session timer tile
+        AppSessionTimerTile(
+          appInfo: appInfo,
+          sessionTimerSec: restriction.sessionTimerSec,
         ).sliver,
 
         /// Usage reminders

@@ -23,6 +23,14 @@ class $AppRestrictionTableTable extends AppRestrictionTable
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _sessionTimerSecMeta =
+      const VerificationMeta('sessionTimerSec');
+  @override
+  late final GeneratedColumn<int> sessionTimerSec = GeneratedColumn<int>(
+      'session_timer_sec', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   static const VerificationMeta _launchLimitMeta =
       const VerificationMeta('launchLimit');
   @override
@@ -88,6 +96,7 @@ class $AppRestrictionTableTable extends AppRestrictionTable
   List<GeneratedColumn> get $columns => [
         appPackage,
         timerSec,
+        sessionTimerSec,
         launchLimit,
         activePeriodStart,
         activePeriodEnd,
@@ -117,6 +126,12 @@ class $AppRestrictionTableTable extends AppRestrictionTable
     if (data.containsKey('timer_sec')) {
       context.handle(_timerSecMeta,
           timerSec.isAcceptableOrUnknown(data['timer_sec']!, _timerSecMeta));
+    }
+    if (data.containsKey('session_timer_sec')) {
+      context.handle(
+          _sessionTimerSecMeta,
+          sessionTimerSec.isAcceptableOrUnknown(
+              data['session_timer_sec']!, _sessionTimerSecMeta));
     }
     if (data.containsKey('launch_limit')) {
       context.handle(
@@ -155,6 +170,8 @@ class $AppRestrictionTableTable extends AppRestrictionTable
           .read(DriftSqlType.string, data['${effectivePrefix}app_package'])!,
       timerSec: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}timer_sec'])!,
+      sessionTimerSec: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}session_timer_sec'])!,
       launchLimit: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}launch_limit'])!,
       activePeriodStart: $AppRestrictionTableTable.$converteractivePeriodStart
@@ -196,6 +213,9 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
   /// The timer set for the app in SECONDS
   final int timerSec;
 
+  /// Maximum uninterrupted usage session for the app in SECONDS
+  final int sessionTimerSec;
+
   /// The number of times user can launch this app
   final int launchLimit;
 
@@ -221,6 +241,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
   const AppRestriction(
       {required this.appPackage,
       required this.timerSec,
+      required this.sessionTimerSec,
       required this.launchLimit,
       required this.activePeriodStart,
       required this.activePeriodEnd,
@@ -233,6 +254,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
     final map = <String, Expression>{};
     map['app_package'] = Variable<String>(appPackage);
     map['timer_sec'] = Variable<int>(timerSec);
+    map['session_timer_sec'] = Variable<int>(sessionTimerSec);
     map['launch_limit'] = Variable<int>(launchLimit);
     {
       map['active_period_start'] = Variable<int>($AppRestrictionTableTable
@@ -260,6 +282,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
     return AppRestrictionTableCompanion(
       appPackage: Value(appPackage),
       timerSec: Value(timerSec),
+      sessionTimerSec: Value(sessionTimerSec),
       launchLimit: Value(launchLimit),
       activePeriodStart: Value(activePeriodStart),
       activePeriodEnd: Value(activePeriodEnd),
@@ -278,6 +301,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
     return AppRestriction(
       appPackage: serializer.fromJson<String>(json['appPackage']),
       timerSec: serializer.fromJson<int>(json['timerSec']),
+      sessionTimerSec: serializer.fromJson<int>(json['sessionTimerSec']),
       launchLimit: serializer.fromJson<int>(json['launchLimit']),
       activePeriodStart: $AppRestrictionTableTable.$converteractivePeriodStart
           .fromJson(serializer.fromJson<dynamic>(json['activePeriodStart'])),
@@ -297,6 +321,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
     return <String, dynamic>{
       'appPackage': serializer.toJson<String>(appPackage),
       'timerSec': serializer.toJson<int>(timerSec),
+      'sessionTimerSec': serializer.toJson<int>(sessionTimerSec),
       'launchLimit': serializer.toJson<int>(launchLimit),
       'activePeriodStart': serializer.toJson<dynamic>($AppRestrictionTableTable
           .$converteractivePeriodStart
@@ -316,6 +341,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
   AppRestriction copyWith(
           {String? appPackage,
           int? timerSec,
+          int? sessionTimerSec,
           int? launchLimit,
           TimeOfDayAdapter? activePeriodStart,
           TimeOfDayAdapter? activePeriodEnd,
@@ -326,6 +352,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       AppRestriction(
         appPackage: appPackage ?? this.appPackage,
         timerSec: timerSec ?? this.timerSec,
+        sessionTimerSec: sessionTimerSec ?? this.sessionTimerSec,
         launchLimit: launchLimit ?? this.launchLimit,
         activePeriodStart: activePeriodStart ?? this.activePeriodStart,
         activePeriodEnd: activePeriodEnd ?? this.activePeriodEnd,
@@ -341,6 +368,9 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       appPackage:
           data.appPackage.present ? data.appPackage.value : this.appPackage,
       timerSec: data.timerSec.present ? data.timerSec.value : this.timerSec,
+      sessionTimerSec: data.sessionTimerSec.present
+          ? data.sessionTimerSec.value
+          : this.sessionTimerSec,
       launchLimit:
           data.launchLimit.present ? data.launchLimit.value : this.launchLimit,
       activePeriodStart: data.activePeriodStart.present
@@ -369,6 +399,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
     return (StringBuffer('AppRestriction(')
           ..write('appPackage: $appPackage, ')
           ..write('timerSec: $timerSec, ')
+          ..write('sessionTimerSec: $sessionTimerSec, ')
           ..write('launchLimit: $launchLimit, ')
           ..write('activePeriodStart: $activePeriodStart, ')
           ..write('activePeriodEnd: $activePeriodEnd, ')
@@ -384,6 +415,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
   int get hashCode => Object.hash(
       appPackage,
       timerSec,
+      sessionTimerSec,
       launchLimit,
       activePeriodStart,
       activePeriodEnd,
@@ -397,6 +429,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       (other is AppRestriction &&
           other.appPackage == this.appPackage &&
           other.timerSec == this.timerSec &&
+          other.sessionTimerSec == this.sessionTimerSec &&
           other.launchLimit == this.launchLimit &&
           other.activePeriodStart == this.activePeriodStart &&
           other.activePeriodEnd == this.activePeriodEnd &&
@@ -409,6 +442,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
 class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
   final Value<String> appPackage;
   final Value<int> timerSec;
+  final Value<int> sessionTimerSec;
   final Value<int> launchLimit;
   final Value<TimeOfDayAdapter> activePeriodStart;
   final Value<TimeOfDayAdapter> activePeriodEnd;
@@ -420,6 +454,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
   const AppRestrictionTableCompanion({
     this.appPackage = const Value.absent(),
     this.timerSec = const Value.absent(),
+    this.sessionTimerSec = const Value.absent(),
     this.launchLimit = const Value.absent(),
     this.activePeriodStart = const Value.absent(),
     this.activePeriodEnd = const Value.absent(),
@@ -432,6 +467,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
   AppRestrictionTableCompanion.insert({
     required String appPackage,
     this.timerSec = const Value.absent(),
+    this.sessionTimerSec = const Value.absent(),
     this.launchLimit = const Value.absent(),
     this.activePeriodStart = const Value.absent(),
     this.activePeriodEnd = const Value.absent(),
@@ -444,6 +480,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
   static Insertable<AppRestriction> custom({
     Expression<String>? appPackage,
     Expression<int>? timerSec,
+    Expression<int>? sessionTimerSec,
     Expression<int>? launchLimit,
     Expression<int>? activePeriodStart,
     Expression<int>? activePeriodEnd,
@@ -456,6 +493,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
     return RawValuesInsertable({
       if (appPackage != null) 'app_package': appPackage,
       if (timerSec != null) 'timer_sec': timerSec,
+      if (sessionTimerSec != null) 'session_timer_sec': sessionTimerSec,
       if (launchLimit != null) 'launch_limit': launchLimit,
       if (activePeriodStart != null) 'active_period_start': activePeriodStart,
       if (activePeriodEnd != null) 'active_period_end': activePeriodEnd,
@@ -471,6 +509,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
   AppRestrictionTableCompanion copyWith(
       {Value<String>? appPackage,
       Value<int>? timerSec,
+      Value<int>? sessionTimerSec,
       Value<int>? launchLimit,
       Value<TimeOfDayAdapter>? activePeriodStart,
       Value<TimeOfDayAdapter>? activePeriodEnd,
@@ -482,6 +521,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
     return AppRestrictionTableCompanion(
       appPackage: appPackage ?? this.appPackage,
       timerSec: timerSec ?? this.timerSec,
+      sessionTimerSec: sessionTimerSec ?? this.sessionTimerSec,
       launchLimit: launchLimit ?? this.launchLimit,
       activePeriodStart: activePeriodStart ?? this.activePeriodStart,
       activePeriodEnd: activePeriodEnd ?? this.activePeriodEnd,
@@ -501,6 +541,9 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
     }
     if (timerSec.present) {
       map['timer_sec'] = Variable<int>(timerSec.value);
+    }
+    if (sessionTimerSec.present) {
+      map['session_timer_sec'] = Variable<int>(sessionTimerSec.value);
     }
     if (launchLimit.present) {
       map['launch_limit'] = Variable<int>(launchLimit.value);
@@ -541,6 +584,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
     return (StringBuffer('AppRestrictionTableCompanion(')
           ..write('appPackage: $appPackage, ')
           ..write('timerSec: $timerSec, ')
+          ..write('sessionTimerSec: $sessionTimerSec, ')
           ..write('launchLimit: $launchLimit, ')
           ..write('activePeriodStart: $activePeriodStart, ')
           ..write('activePeriodEnd: $activePeriodEnd, ')
@@ -6040,6 +6084,7 @@ typedef $$AppRestrictionTableTableCreateCompanionBuilder
     = AppRestrictionTableCompanion Function({
   required String appPackage,
   Value<int> timerSec,
+  Value<int> sessionTimerSec,
   Value<int> launchLimit,
   Value<TimeOfDayAdapter> activePeriodStart,
   Value<TimeOfDayAdapter> activePeriodEnd,
@@ -6053,6 +6098,7 @@ typedef $$AppRestrictionTableTableUpdateCompanionBuilder
     = AppRestrictionTableCompanion Function({
   Value<String> appPackage,
   Value<int> timerSec,
+  Value<int> sessionTimerSec,
   Value<int> launchLimit,
   Value<TimeOfDayAdapter> activePeriodStart,
   Value<TimeOfDayAdapter> activePeriodEnd,
@@ -6077,6 +6123,10 @@ class $$AppRestrictionTableTableFilterComposer
 
   ColumnFilters<int> get timerSec => $composableBuilder(
       column: $table.timerSec, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sessionTimerSec => $composableBuilder(
+      column: $table.sessionTimerSec,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get launchLimit => $composableBuilder(
       column: $table.launchLimit, builder: (column) => ColumnFilters(column));
@@ -6124,6 +6174,10 @@ class $$AppRestrictionTableTableOrderingComposer
   ColumnOrderings<int> get timerSec => $composableBuilder(
       column: $table.timerSec, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get sessionTimerSec => $composableBuilder(
+      column: $table.sessionTimerSec,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get launchLimit => $composableBuilder(
       column: $table.launchLimit, builder: (column) => ColumnOrderings(column));
 
@@ -6166,6 +6220,9 @@ class $$AppRestrictionTableTableAnnotationComposer
 
   GeneratedColumn<int> get timerSec =>
       $composableBuilder(column: $table.timerSec, builder: (column) => column);
+
+  GeneratedColumn<int> get sessionTimerSec => $composableBuilder(
+      column: $table.sessionTimerSec, builder: (column) => column);
 
   GeneratedColumn<int> get launchLimit => $composableBuilder(
       column: $table.launchLimit, builder: (column) => column);
@@ -6223,6 +6280,7 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<String> appPackage = const Value.absent(),
             Value<int> timerSec = const Value.absent(),
+            Value<int> sessionTimerSec = const Value.absent(),
             Value<int> launchLimit = const Value.absent(),
             Value<TimeOfDayAdapter> activePeriodStart = const Value.absent(),
             Value<TimeOfDayAdapter> activePeriodEnd = const Value.absent(),
@@ -6235,6 +6293,7 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
               AppRestrictionTableCompanion(
             appPackage: appPackage,
             timerSec: timerSec,
+            sessionTimerSec: sessionTimerSec,
             launchLimit: launchLimit,
             activePeriodStart: activePeriodStart,
             activePeriodEnd: activePeriodEnd,
@@ -6247,6 +6306,7 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
           createCompanionCallback: ({
             required String appPackage,
             Value<int> timerSec = const Value.absent(),
+            Value<int> sessionTimerSec = const Value.absent(),
             Value<int> launchLimit = const Value.absent(),
             Value<TimeOfDayAdapter> activePeriodStart = const Value.absent(),
             Value<TimeOfDayAdapter> activePeriodEnd = const Value.absent(),
@@ -6259,6 +6319,7 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
               AppRestrictionTableCompanion.insert(
             appPackage: appPackage,
             timerSec: timerSec,
+            sessionTimerSec: sessionTimerSec,
             launchLimit: launchLimit,
             activePeriodStart: activePeriodStart,
             activePeriodEnd: activePeriodEnd,

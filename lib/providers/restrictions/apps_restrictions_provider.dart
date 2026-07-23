@@ -61,6 +61,21 @@ class AppsRestrictionsNotifier
     _updateStateDbAndServices(appPackage, restriction);
   }
 
+  /// Updates the maximum uninterrupted usage session for an app.
+  Future<void> updateAppSessionTimer(
+    String appPackage,
+    int sessionTimerSec,
+  ) async {
+    final restriction =
+        state[appPackage]?.copyWith(sessionTimerSec: sessionTimerSec) ??
+            defaultAppRestrictionModel.copyWith(
+              appPackage: appPackage,
+              sessionTimerSec: sessionTimerSec,
+            );
+
+    _updateStateDbAndServices(appPackage, restriction);
+  }
+
   /// Set reminder type for a specific app package if package is not empty.
   ///
   /// Anyway call the platform channel service.
@@ -216,6 +231,7 @@ class AppsRestrictionsNotifier
           (e) =>
               _installedApps.contains(e.appPackage) &&
               (e.timerSec > 0 ||
+                  e.sessionTimerSec > 0 ||
                   e.launchLimit > 0 ||
                   e.periodDurationInMins > 0 ||
                   e.associatedGroupId != null),

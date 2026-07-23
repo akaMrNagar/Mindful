@@ -127,6 +127,7 @@ object OverlayBuilder {
                 RestrictionType.BEDTIME -> R.string.app_paused_restriction_bedtime_mode
                 RestrictionType.LAUNCH_COUNT -> R.string.app_paused_restriction_launch_count
                 RestrictionType.APP_TIMER -> R.string.app_paused_restriction_app_timer
+                RestrictionType.APP_SESSION_TIMER -> R.string.app_paused_restriction_app_timer
                 RestrictionType.APP_ACTIVE_PERIOD -> R.string.app_paused_restriction_app_active_period
                 RestrictionType.GROUP_TIMER -> R.string.app_paused_restriction_group_timer
                 RestrictionType.GROUP_ACTIVE_PERIOD -> R.string.app_paused_restriction_group_active_period
@@ -243,6 +244,9 @@ object OverlayBuilder {
             RestrictionType.APP_TIMER ->
                 if (isLimitExhausted) context.getString(R.string.app_paused_reason_app_timer_out)
                 else context.getString(R.string.app_paused_reason_app_timer_left)
+
+            RestrictionType.APP_SESSION_TIMER ->
+                context.getString(R.string.app_paused_reason_app_timer_left)
 
             RestrictionType.APP_ACTIVE_PERIOD ->
                 context.getString(R.string.app_paused_reason_app_active_period_over)
