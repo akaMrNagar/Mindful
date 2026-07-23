@@ -180,6 +180,10 @@ class BrowserManager(
             ":id/cbn_tv_title" // Quetta Browser
         )
 
+        private const val FIREFOX_COMPOSE_URL_BOX_ID = "ADDRESSBAR_URL_BOX"
+        private val urlInDescriptionRegex =
+            Regex("""(?:https?://)?(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:/[^\s]*)?""")
+
 
         /**
          * Extracts the URL from the given AccessibilityNodeInfo based on the app package name.
@@ -195,6 +199,13 @@ class BrowserManager(
                         .isNotEmpty()
                 ) {
                     return ""
+                }
+
+                // Current Firefox versions render the toolbar using Jetpack Compose. Its URL
+                // node has a test-tag view ID and exposes the domain through contentDescription
+                // (for example, "instagram.com. Search or enter address") instead of text.
+                if (packageName.startsWith("org.mozilla.")) {
+                    findFirefoxComposeUrl(node)?.let { return it }
                 }
 
 
@@ -221,6 +232,27 @@ class BrowserManager(
             }
 
             return ""
+        }
+
+        private fun findFirefoxComposeUrl(node: AccessibilityNodeInfo): String? {
+            if (node.viewIdResourceName == FIREFOX_COMPOSE_URL_BOX_ID) {
+                return node.contentDescription
+                    ?.toString()
+                    ?.let(urlInDescriptionRegex::find)
+                    ?.value
+            }
+
+            // The page itself can contain a very large accessibility tree, while the browser
+            // toolbar is a sibling of the WebView. There is no reason to search inside it.
+            if (node.className == "android.webkit.WebView") return null
+
+            for (index in 0 until node.childCount) {
+                node.getChild(index)?.let { child ->
+                    findFirefoxComposeUrl(child)?.let { return it }
+                }
+            }
+
+            return null
         }
     }
 }
