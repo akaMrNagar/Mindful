@@ -15,6 +15,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.Log
@@ -32,7 +33,6 @@ import com.mindful.android.AppConstants.SNAPCHAT_PACKAGE
 import com.mindful.android.AppConstants.YOUTUBE_PACKAGE
 import com.mindful.android.R
 import com.mindful.android.enums.PlatformFeatures
-import com.mindful.android.helpers.device.PermissionsHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.models.Wellbeing
 import com.mindful.android.receivers.DeviceAppsChangedReceiver
@@ -63,7 +63,6 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
 
         private val browserPackages = mutableSetOf<String>()
         private val shortsPlatformPackages = mutableSetOf<String>()
-        private val devicePlatformPackages = mutableSetOf<String>()
     }
 
 
@@ -84,10 +83,7 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     override fun onCreate() {
         super.onCreate()
         trackingManager = TrackingManager(context = this)
-        deviceFeaturesManager = DeviceFeaturesManager(
-            context = this,
-            blockedContentGoBack = this::goBackWithToast
-        )
+        deviceFeaturesManager = DeviceFeaturesManager(service = this)
         shortsPlatformManager = ShortsPlatformManager(
             context = this,
             blockedContentGoBack = this::goBackWithToast
@@ -135,6 +131,9 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        // Tamper protection does not depend on any content blocking setting
+        if (event.packageName?.toString() == SETTINGS_PACKAGE) deviceFeaturesManager.onSettingsEvent()
+
         try {
             // If not desired event or executor is shutdown, then just return
             if (!desiredEvents.contains(event.eventType) || executorService.isShutdown) return
@@ -177,9 +176,6 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     ) {
         try {
             when (packageName) {
-                in devicePlatformPackages ->
-                    deviceFeaturesManager.blockFeatures(packageName, node, wellBeing)
-
                 in shortsPlatformPackages ->
                     shortsPlatformManager.blockDistraction(packageName, node, wellBeing)
 
@@ -238,14 +234,8 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         try {
             // Using hashset to avoid duplicates
             browserPackages.clear()
-            devicePlatformPackages.clear()
             shortsPlatformPackages.clear()
             val pm = packageManager
-
-            // Check admin and add settings to blocked packages
-            if (PermissionsHelper.getAndAskAdminPermission(this, false)) {
-                devicePlatformPackages.add(SETTINGS_PACKAGE)
-            }
 
             // Fetch installed browser packages
             val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("http://www.google.com"))
@@ -298,7 +288,6 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             Log.d(
                 TAG, "refreshServiceConfig: Accessibility service config updated successfully: " +
                         "\n settings: $wellbeing" +
-                        "\n device platforms: $devicePlatformPackages" +
                         "\n short platforms: $shortsPlatformPackages" +
                         "\n browsers: $browserPackages"
             )
@@ -321,9 +310,15 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     override fun onInterrupt() {
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        deviceFeaturesManager.onConfigurationChanged()
+    }
+
     override fun onDestroy() {
         try {
             executorService.shutdownNow()
+            deviceFeaturesManager.shutdown()
             trackingManager.startManualTracking()
 
             // Unregister prefs listener and receiver
