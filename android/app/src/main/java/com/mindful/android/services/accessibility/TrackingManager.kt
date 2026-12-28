@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.annotation.WorkerThread
 import com.mindful.android.AppConstants.SYSTEM_UI_PACKAGE
 import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.services.tracking.MindfulTrackerService
 
 
 class TrackingManager(
@@ -24,6 +25,9 @@ class TrackingManager(
     @WorkerThread
     fun onNewEvent(packageName: String) {
         if (lastActiveApp != packageName && packageName != SYSTEM_UI_PACKAGE) {
+            // The tracker can't receive this event yet, so leave it to the next one
+            if (MindfulTrackerService.startIfMissing(context)) return
+
             lastActiveApp = packageName
             broadcastEvent(ACTION_NEW_APP_LAUNCHED, packageName)
         }

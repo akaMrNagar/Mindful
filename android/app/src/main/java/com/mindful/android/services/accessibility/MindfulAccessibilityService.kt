@@ -36,6 +36,7 @@ import com.mindful.android.helpers.device.PermissionsHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.models.Wellbeing
 import com.mindful.android.receivers.DeviceAppsChangedReceiver
+import com.mindful.android.services.tracking.MindfulTrackerService
 import com.mindful.android.utils.ThreadUtils
 import com.mindful.android.utils.executors.Throttler
 import java.util.concurrent.ExecutorService
@@ -129,6 +130,7 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
 
     override fun onServiceConnected() {
         refreshServiceConfig()
+        MindfulTrackerService.startIfMissing(this)
         trackingManager.stopManualTracking()
         Log.d(TAG, "onCreate: Accessibility service started successfully")
         super.onServiceConnected()

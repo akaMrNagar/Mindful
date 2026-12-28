@@ -33,6 +33,8 @@ object SharedPrefsHelper {
     private const val PREF_KEY_SHORTS_SCREEN_TIME = "shortsScreenTime"
     private const val PREF_KEY_DND_WAKE_LOCK = "dndWakeLock"
     private const val PREF_KEY_EXCLUDED_APPS = "excludedApps"
+    private const val PREF_KEY_APP_RESTRICTIONS = "appRestrictions"
+    private const val PREF_KEY_RESTRICTION_GROUPS = "restrictionGroups"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -167,6 +169,29 @@ object SharedPrefsHelper {
             mUniquePrefs!!.edit().putString(PREF_KEY_EXCLUDED_APPS, jsonExcludedApps).apply()
             return JsonUtils.parseStringSet(jsonExcludedApps)
         }
+    }
+
+    /**
+     * Fetches the app restrictions json if json is null else store it.
+     * The tracker service restores itself from this after its process is killed.
+     */
+    fun getSetAppRestrictionsJson(context: Context, json: String?): String =
+        getSetUniqueString(context, PREF_KEY_APP_RESTRICTIONS, json)
+
+    /**
+     * Fetches the restriction groups json if json is null else store it.
+     * The tracker service restores itself from this after its process is killed.
+     */
+    fun getSetRestrictionGroupsJson(context: Context, json: String?): String =
+        getSetUniqueString(context, PREF_KEY_RESTRICTION_GROUPS, json)
+
+    private fun getSetUniqueString(context: Context, key: String, value: String?): String {
+        checkAndInitializeUniquePrefs(context)
+        value?.let {
+            mUniquePrefs!!.edit().putString(key, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getString(key, "") ?: ""
     }
 
     /**
