@@ -16,6 +16,8 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.util.Log
 import com.mindful.android.enums.DndWakeLock
+import com.mindful.android.models.AppRestriction
+import com.mindful.android.models.RestrictionGroup
 import com.mindful.android.models.Wellbeing
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.JsonUtils
@@ -171,27 +173,34 @@ object SharedPrefsHelper {
         }
     }
 
-    /**
-     * Fetches the app restrictions json if json is null else store it.
-     * The tracker service restores itself from this after its process is killed.
-     */
-    fun getSetAppRestrictionsJson(context: Context, json: String?): String =
-        getSetUniqueString(context, PREF_KEY_APP_RESTRICTIONS, json)
-
-    /**
-     * Fetches the restriction groups json if json is null else store it.
-     * The tracker service restores itself from this after its process is killed.
-     */
-    fun getSetRestrictionGroupsJson(context: Context, json: String?): String =
-        getSetUniqueString(context, PREF_KEY_RESTRICTION_GROUPS, json)
-
-    private fun getSetUniqueString(context: Context, key: String, value: String?): String {
+    fun getSetAppRestrictions(
+        context: Context,
+        jsonRestrictions: String?,
+    ): HashMap<String, AppRestriction> {
         checkAndInitializeUniquePrefs(context)
-        value?.let {
-            mUniquePrefs!!.edit().putString(key, it).apply()
-            return it
+        if (jsonRestrictions == null) {
+            return JsonUtils.parseAppRestrictionsMap(
+                mUniquePrefs!!.getString(PREF_KEY_APP_RESTRICTIONS, "")
+            )
+        } else {
+            mUniquePrefs!!.edit().putString(PREF_KEY_APP_RESTRICTIONS, jsonRestrictions).apply()
+            return JsonUtils.parseAppRestrictionsMap(jsonRestrictions)
         }
-        return mUniquePrefs!!.getString(key, "") ?: ""
+    }
+
+    fun getSetRestrictionGroups(
+        context: Context,
+        jsonGroups: String?,
+    ): HashMap<Int, RestrictionGroup> {
+        checkAndInitializeUniquePrefs(context)
+        if (jsonGroups == null) {
+            return JsonUtils.parseRestrictionGroupsMap(
+                mUniquePrefs!!.getString(PREF_KEY_RESTRICTION_GROUPS, "")
+            )
+        } else {
+            mUniquePrefs!!.edit().putString(PREF_KEY_RESTRICTION_GROUPS, jsonGroups).apply()
+            return JsonUtils.parseRestrictionGroupsMap(jsonGroups)
+        }
     }
 
     /**
@@ -245,7 +254,7 @@ object SharedPrefsHelper {
         // Insert current log and update prefs
         crashLogsArray.put(currentLog)
 
-        mCrashLogPrefs!!.edit().putString(PREF_KEY_CRASH_LOGS, crashLogsArray.toString()).apply()
+        mCrashLogPrefs!!.edit().putString(PREF_KEY_CRASH_LOGS, crashLogsArray.toString()).commit()
     }
 
 

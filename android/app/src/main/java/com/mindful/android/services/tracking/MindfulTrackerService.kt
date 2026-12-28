@@ -6,52 +6,40 @@ import android.content.Intent
 import android.os.IBinder
 import android.util.Log
 import androidx.annotation.WorkerThread
+import androidx.core.content.ContextCompat
 import com.mindful.android.AppConstants
 import com.mindful.android.R
 import com.mindful.android.generics.ServiceBinder
 import com.mindful.android.helpers.device.NotificationHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
-import com.mindful.android.utils.JsonUtils
+import com.mindful.android.services.accessibility.TrackingManager.Companion.EXTRA_PACKAGE_NAME
 
 class MindfulTrackerService : Service() {
     companion object {
         private const val TAG = "Mindful.MindfulTrackerService"
 
-        // Unlike ActivityManager's list, this is false while the service only waits for a restart
+        // Utils.isServiceRunning is also true while the service only waits for a restart
         @Volatile
         private var isAlive = false
 
-        private fun loadSavedRestrictions(context: Context) = Pair(
-            JsonUtils.parseAppRestrictionsMap(
-                SharedPrefsHelper.getSetAppRestrictionsJson(context, null)
-            ),
-            JsonUtils.parseRestrictionGroupsMap(
-                SharedPrefsHelper.getSetRestrictionGroupsJson(context, null)
-            ),
-        )
-
-        /**
-         * Starts the service if there are saved restrictions but it is not running, which happens
-         * when the system kills the process and never restarts the service.
-         *
-         * @return True if the service was missing and is being started.
-         */
-        fun startIfMissing(context: Context): Boolean {
+        fun startIfMissing(context: Context, openedApp: String? = null): Boolean {
             if (isAlive) return false
 
-            val (apps, groups) = loadSavedRestrictions(context)
-            if (apps.isEmpty() && groups.isEmpty()) return false
+            val appRestrictions = SharedPrefsHelper.getSetAppRestrictions(context, null)
+            val restrictionGroups = SharedPrefsHelper.getSetRestrictionGroups(context, null)
+            if (appRestrictions.isEmpty() && restrictionGroups.isEmpty()) return false
 
             return try {
-                context.startForegroundService(
+                ContextCompat.startForegroundService(
+                    context,
                     Intent(context, MindfulTrackerService::class.java)
                         .setAction(ServiceBinder.ACTION_START_MINDFUL_SERVICE)
+                        .putExtra(EXTRA_PACKAGE_NAME, openedApp)
                 )
                 Log.d(TAG, "startIfMissing: TRACKER service was not running, starting it")
                 true
             } catch (e: Exception) {
                 Log.e(TAG, "startIfMissing: Failed to start TRACKER service", e)
-                SharedPrefsHelper.insertCrashLogToPrefs(context, e)
                 false
             }
         }
@@ -83,25 +71,25 @@ class MindfulTrackerService : Service() {
         super.onCreate()
     }
 
-    /**
-     * Restrictions live only in memory, so they are lost when the system kills the process.
-     * Load the last known ones, otherwise the restarted service is idle and stops itself.
-     */
     private fun restoreRestrictions() {
-        val (apps, groups) = loadSavedRestrictions(this)
-        if (apps.isEmpty() && groups.isEmpty()) return
+        val appRestrictions = SharedPrefsHelper.getSetAppRestrictions(this, null)
+        val restrictionGroups = SharedPrefsHelper.getSetRestrictionGroups(this, null)
+        if (appRestrictions.isEmpty() && restrictionGroups.isEmpty()) return
 
-        restrictionManager.updateRestrictions(apps, groups)
-        Log.d(TAG, "restoreRestrictions: Restored ${apps.size} apps and ${groups.size} groups")
-        launchTrackingManager.checkForegroundApp()
+        restrictionManager.updateRestrictions(appRestrictions, restrictionGroups)
+        Log.d(
+            TAG,
+            "restoreRestrictions: Restored ${appRestrictions.size} apps and ${restrictionGroups.size} groups"
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // The system restarts a killed sticky service without the original intent
+        // The system restarts a killed service without the original intent
         val isSystemRestart = intent?.action == null && !restrictionManager.isIdle
 
         if (intent?.action == ServiceBinder.ACTION_START_MINDFUL_SERVICE || isSystemRestart) {
             startFgService()
+            intent?.getStringExtra(EXTRA_PACKAGE_NAME)?.let(launchTrackingManager::onAppOpened)
             return START_STICKY
         }
 

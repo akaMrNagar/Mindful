@@ -29,12 +29,12 @@ class LaunchTrackingManager(
         private const val TIMER_RATE: Long = 750
     }
 
-    private val executorService: ScheduledExecutorService = Executors.newScheduledThreadPool(2)
+    private val executorService: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     private val lockUnlockReceiver = DeviceLockUnlockReceiver { isUnlocked ->
         if (isUnlocked) onDeviceUnlocked() else onDeviceLocked()
     }
     private val accessibilityReceiver = AccessibilityReceiver(
-        onNewAppLaunched = { executorService.submit { invokeNewAppLaunched(it) } },
+        onNewAppLaunched = ::onAppOpened,
         onServiceStatusChanged = { isActive ->
             isManualTrackingOn = !isActive
             if (isActive) onDeviceLocked() else onDeviceUnlocked()
@@ -149,6 +149,10 @@ class LaunchTrackingManager(
         onNewAppLaunched.invoke(packageName)
     }
 
+    fun onAppOpened(packageName: String) {
+        executorService.submit { invokeNewAppLaunched(packageName) }
+    }
+
     fun reInvokeLastLaunchEvent() = invokeNewAppLaunched(lastLaunchedApp)
 
     /**
@@ -167,33 +171,6 @@ class LaunchTrackingManager(
      */
     fun detectActiveAppForBedtime() {
         findLaunchedApp(6 * 60 * 60 * 1000)
-    }
-
-    /**
-     * Checks the app that is already open, because no launch event will come for it.
-     * Needed when the service is restored while a restricted app is on screen.
-     */
-    fun checkForegroundApp() {
-        executorService.submit {
-            val statsManager =
-                context.getSystemService(USAGE_STATS_SERVICE) as UsageStatsManager
-            val timeNow = System.currentTimeMillis()
-            val events = statsManager.queryEvents(timeNow - 6 * 60 * 60 * 1000, timeNow)
-            val event = UsageEvents.Event()
-            var foregroundApp = ""
-
-            while (events.hasNextEvent()) {
-                events.getNextEvent(event)
-                when (event.eventType) {
-                    UsageEvents.Event.ACTIVITY_RESUMED -> foregroundApp = event.packageName
-                    UsageEvents.Event.ACTIVITY_PAUSED ->
-                        if (foregroundApp == event.packageName) foregroundApp = ""
-                }
-            }
-
-            Log.d(TAG, "checkForegroundApp: $foregroundApp")
-            invokeNewAppLaunched(foregroundApp)
-        }
     }
 
     fun dispose() {

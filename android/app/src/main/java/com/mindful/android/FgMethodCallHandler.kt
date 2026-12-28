@@ -157,17 +157,15 @@ class FgMethodCallHandler(
             // ==============================================================================================================
 
             "updateAppRestrictions" -> {
-                val appRestrictions = JsonUtils.parseAppRestrictionsMap(
-                    SharedPrefsHelper.getSetAppRestrictionsJson(context, call.arguments() ?: "")
-                )
+                val appRestrictions =
+                    SharedPrefsHelper.getSetAppRestrictions(context, call.arguments() ?: "")
                 updateTrackerServiceRestrictions(appRestrictions, null)
                 result.success(true)
             }
 
             "updateRestrictionsGroups" -> {
-                val restrictionGroups = JsonUtils.parseRestrictionGroupsMap(
-                    SharedPrefsHelper.getSetRestrictionGroupsJson(context, call.arguments() ?: "")
-                )
+                val restrictionGroups =
+                    SharedPrefsHelper.getSetRestrictionGroups(context, call.arguments() ?: "")
                 updateTrackerServiceRestrictions(null, restrictionGroups)
                 result.success(true)
             }

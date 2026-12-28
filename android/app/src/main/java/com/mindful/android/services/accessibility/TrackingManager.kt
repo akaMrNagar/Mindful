@@ -22,14 +22,14 @@ class TrackingManager(
 
     private var lastActiveApp: String = ""
 
+    @Synchronized
     @WorkerThread
     fun onNewEvent(packageName: String) {
         if (lastActiveApp != packageName && packageName != SYSTEM_UI_PACKAGE) {
-            // The tracker can't receive this event yet, so leave it to the next one
-            if (MindfulTrackerService.startIfMissing(context)) return
-
             lastActiveApp = packageName
-            broadcastEvent(ACTION_NEW_APP_LAUNCHED, packageName)
+            if (!MindfulTrackerService.startIfMissing(context, packageName)) {
+                broadcastEvent(ACTION_NEW_APP_LAUNCHED, packageName)
+            }
         }
     }
 

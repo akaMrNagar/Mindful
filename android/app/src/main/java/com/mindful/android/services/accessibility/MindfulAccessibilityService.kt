@@ -132,6 +132,9 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         refreshServiceConfig()
         MindfulTrackerService.startIfMissing(this)
         trackingManager.stopManualTracking()
+        executorService.submit {
+            rootInActiveWindow?.let { trackingManager.onNewEvent("${it.packageName}") }
+        }
         Log.d(TAG, "onCreate: Accessibility service started successfully")
         super.onServiceConnected()
     }
