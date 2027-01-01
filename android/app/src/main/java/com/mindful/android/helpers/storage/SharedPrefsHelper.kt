@@ -16,6 +16,8 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.util.Log
 import com.mindful.android.enums.DndWakeLock
+import com.mindful.android.models.AppRestriction
+import com.mindful.android.models.RestrictionGroup
 import com.mindful.android.models.Wellbeing
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.JsonUtils
@@ -33,6 +35,8 @@ object SharedPrefsHelper {
     private const val PREF_KEY_SHORTS_SCREEN_TIME = "shortsScreenTime"
     private const val PREF_KEY_DND_WAKE_LOCK = "dndWakeLock"
     private const val PREF_KEY_EXCLUDED_APPS = "excludedApps"
+    private const val PREF_KEY_APP_RESTRICTIONS = "appRestrictions"
+    private const val PREF_KEY_RESTRICTION_GROUPS = "restrictionGroups"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -169,6 +173,36 @@ object SharedPrefsHelper {
         }
     }
 
+    fun getSetAppRestrictions(
+        context: Context,
+        jsonRestrictions: String?,
+    ): HashMap<String, AppRestriction> {
+        checkAndInitializeUniquePrefs(context)
+        if (jsonRestrictions == null) {
+            return JsonUtils.parseAppRestrictionsMap(
+                mUniquePrefs!!.getString(PREF_KEY_APP_RESTRICTIONS, "")
+            )
+        } else {
+            mUniquePrefs!!.edit().putString(PREF_KEY_APP_RESTRICTIONS, jsonRestrictions).apply()
+            return JsonUtils.parseAppRestrictionsMap(jsonRestrictions)
+        }
+    }
+
+    fun getSetRestrictionGroups(
+        context: Context,
+        jsonGroups: String?,
+    ): HashMap<Int, RestrictionGroup> {
+        checkAndInitializeUniquePrefs(context)
+        if (jsonGroups == null) {
+            return JsonUtils.parseRestrictionGroupsMap(
+                mUniquePrefs!!.getString(PREF_KEY_RESTRICTION_GROUPS, "")
+            )
+        } else {
+            mUniquePrefs!!.edit().putString(PREF_KEY_RESTRICTION_GROUPS, jsonGroups).apply()
+            return JsonUtils.parseRestrictionGroupsMap(jsonGroups)
+        }
+    }
+
     /**
      * Fetches the short content's screen time if screenTime is null else store it's json.
      *
@@ -220,7 +254,7 @@ object SharedPrefsHelper {
         // Insert current log and update prefs
         crashLogsArray.put(currentLog)
 
-        mCrashLogPrefs!!.edit().putString(PREF_KEY_CRASH_LOGS, crashLogsArray.toString()).apply()
+        mCrashLogPrefs!!.edit().putString(PREF_KEY_CRASH_LOGS, crashLogsArray.toString()).commit()
     }
 
 

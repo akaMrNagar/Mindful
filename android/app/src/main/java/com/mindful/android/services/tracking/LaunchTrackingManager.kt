@@ -29,12 +29,12 @@ class LaunchTrackingManager(
         private const val TIMER_RATE: Long = 750
     }
 
-    private val executorService: ScheduledExecutorService = Executors.newScheduledThreadPool(2)
+    private val executorService: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     private val lockUnlockReceiver = DeviceLockUnlockReceiver { isUnlocked ->
         if (isUnlocked) onDeviceUnlocked() else onDeviceLocked()
     }
     private val accessibilityReceiver = AccessibilityReceiver(
-        onNewAppLaunched = { executorService.submit { invokeNewAppLaunched(it) } },
+        onNewAppLaunched = ::onAppOpened,
         onServiceStatusChanged = { isActive ->
             isManualTrackingOn = !isActive
             if (isActive) onDeviceLocked() else onDeviceUnlocked()
@@ -147,6 +147,10 @@ class LaunchTrackingManager(
         if (isTrackingPaused || packageName.isEmpty()) return
 
         onNewAppLaunched.invoke(packageName)
+    }
+
+    fun onAppOpened(packageName: String) {
+        executorService.submit { invokeNewAppLaunched(packageName) }
     }
 
     fun reInvokeLastLaunchEvent() = invokeNewAppLaunched(lastLaunchedApp)

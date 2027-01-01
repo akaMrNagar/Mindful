@@ -29,10 +29,14 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
 
         // Store uncaught exceptions
-        Thread.setDefaultUncaughtExceptionHandler { _: Thread?, exception: Throwable ->
-            SharedPrefsHelper.insertCrashLogToPrefs(
-                this, exception
-            )
+        Thread.setDefaultUncaughtExceptionHandler { thread: Thread, exception: Throwable ->
+            try {
+                SharedPrefsHelper.insertCrashLogToPrefs(
+                    this, exception
+                )
+            } finally {
+                systemExceptionHandler?.uncaughtException(thread, exception)
+            }
         }
 
         // Register notification channels
@@ -80,5 +84,6 @@ class MainActivity : FlutterFragmentActivity() {
 
     companion object {
         private const val TAG = "Mindful.MainActivity"
+        private val systemExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
     }
 }
